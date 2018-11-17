@@ -1,3 +1,6 @@
+No longer valid as of 17/11/2018. See [Player](./src/main/java/players/Player.java) for the new interface.
+
+
 ### 1. Create a new Player class
 Add a new class which extends [Player](src/main/java/players/Player.java). Look at [RandomPlayer](src/main/java/players/random/RandomPlayer.java) for a simple implementation which only makes a random move on the board:
 
