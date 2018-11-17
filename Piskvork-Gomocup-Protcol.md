@@ -209,31 +209,32 @@ Example:
 The brain can answer SUGGEST [X],[Y] instead of [X],[Y] and does not change it's internal state. The manager has a possibility to ignore brain's suggestion and force another move to the brain. Expected manager's answer is PLAY or END. In Gomocup tournament the manager always answers the move the brain has sent in the SUGGEST command. Most brains do not use SUGGEST command.
 
 ## Version history
-2016-02-07
-coordinates in BOARD command must be in correct order if rule is renju
-both 64-bit and 32-bit exe can be in ZIP
 
-2016-02-02
+### 2016-02-07
+Coordinates in BOARD command must be in correct order if rule is Renju
+Both 64-bit and 32-bit exe can be in a ZIP
+
+### 2016-02-02
 INFO rule 4 - renju
 
-2006-03-11
+### 2006-03-11
 INFO rule 2 - option continuous game, also added value 3 to the BOARD command
 
-2005-12-19
+### 2005-12-19
 INFO folder - for permanent files
 ABOUT - format changed to keyword="value"
 INFO timeout_turn 0 means as fast as possible
 
-2005-06-26
+### 2005-06-26
 TAKEBACK - used for undo
 
-2005-06-03
+### 2005-06-03
 INFO rule - option exactly five in a row
 
-2005-05-19
+### 2005-05-19
 INFO game_type
 
-2005-04-21
+### 2005-04-21
 RECTSTART - rectangular board
 RESTART - clears the board
 BOARD - it is mandatory command
