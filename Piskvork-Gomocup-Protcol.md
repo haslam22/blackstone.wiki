@@ -1,6 +1,6 @@
-Copied from http://petr.lastovicka.sweb.cz/protocl2en.htm for archive purposes.
+This protocol was created by Petr Laštovička. This document was copied from http://petr.lastovicka.sweb.cz/protocl2en.htm for archive purposes.
 
-# New protocol
+# Piskvork Protocol
 
 ## Introduction
 This document describes communication between a brain (an artificial intelligence) and a go-moku manager (a program which manages and controls a tournament). The manager creates two pipes. The first pipe is used to send commands from the manager to the brain. The second pipe is used to send replies from the brain to the manager. The brain uses standard input-output functions (scanf and printf in C, readln and writeln in Pascal,...) therefore it can be written in any programming language. The brain must be a console application, not Windows GUI. Be careful, some run-time libraries buffer the console output. For example, it is necessary to call fflush(stdout) after printf in C programs. You can also use low-level functions ReadFile and WriteFile.
@@ -25,40 +25,48 @@ The brain can create a folder in the current directory to store its temporary fi
 ### START [size]
 When the brain receives this command, it initializes itself and creates an empty board, but doesn't make any move yet. The parameter is size of the board. The brain must be able to play on board of size 20, because this size will be used in Gomocup tournaments. It is recommended but not required to support other board sizes. If the brain doesn't like the size, it responds ERROR. There can be a message after the ERROR word. The manager can try other sizes or it can display an error message to a user. The brain responds OK if it has been initialized successfully.
 Example:
+```
  The manager sends:
   START 20
  The brain answers:
   OK - everything is good
   ERROR message - unsupported size or other error
+```
 ### TURN [X],[Y]
 The parameters are coordinate of the opponent's move. All coordinates are numbered from zero.
 Expected answer:
  two comma-separated numbers - coordinates of the brain's move
 
 Example:
+```
  The manager sends:
   TURN 10,10
  The brain answers:
   11,10
+```
 ### BEGIN
 This command is send by the manager to one of the players (brains) at the beginning of a match. This means that the brain is expected to play (open the match) on the empty playing board. After that the other brain obtains the TURN command with the first opponent's move. The BEGIN command is not used when automatic openings are enabled, because in that case both brains receive BOARD commands instead.
 Expected answer:
  two numbers separated by comma - coordinates of the brain's move
 
 Example:
+```
  The manager sends:
   BEGIN
  The brain answers:
   10,10
+```
 ### BOARD
 This command imposes entirely new playing field. It is suitable for continuation of an opened match or for undo/redo user commands. The BOARD command is usually send after START, RESTART or RECTSTART command when the board is empty. If there is any open match, the manager sends RESTART command before the BOARD command.
 After this command the data forming the playing field are send. Every line is in the form:
-
+```
  [X],[Y],[field]
+```
 where [X] and [Y] are coordinates and [field] is either number 1 (own stone) or number 2 (opponent's stone) or number 3 (only if continuous game is enabled, stone is part of winning line or is forbidden according to renju rules).
 If game rule is renju, then the manager must send these lines in the same order as moves were made. If game rule is Gomoku, then the manager may send moves in any order and the brain must somehow cope with it. Data are ended by DONE command. Then the brain is expected to answer such as to TURN or BEGIN command.
 
 Example:
+```
  The manager sends:
   BOARD
   10,10,1
@@ -68,10 +76,11 @@ Example:
   DONE
  The brain answers:
   9,9
+```
 ### INFO [key] [value]
 The manager sends information to the brain. The brain can ignore it. However, the brain will lose if it exceeds the limits. The brain must cope with situations when the manager doesn't send all information which is mentioned in this document. Most of this information is sent at the beginning of a match. The time limits will not be changed in the middle of a match during a tournament. It is recommended to react on commands at any time, because the human opponent can change these values even when the brain is thinking.
  The key can be:
-
+```
 timeout_turn  - time limit for each move (milliseconds, 0=play as fast as possible)
 
 timeout_match - time limit of a whole match (milliseconds, 0=no limit)
@@ -87,6 +96,7 @@ rule          - bitmask or sum of 1=exactly five in a row win, 2=continuous game
 evaluate      - coordinates X,Y representing current position of the mouse cursor
 
 folder        - folder for persistent files
+```
 
 Information about time and memory limits is sent before the first move (after or before START command). Info time_left is sent before every move (before commands TURN, BEGIN and BOARD). The remaining time can be negative when the brain runs out of time. Remaining time is equal to 2147483647 if the time for a whole match is unlimited. The manager is required to send info time_left if the time is limited, so that the brain can ignore info timeout_match and only rely on info time_left.
 Time for a match is measured from creating a process to the end of a game (but not during opponent's turn). Time for a turn includes processing of all commands except initialization (commands START, RECTSTART, RESTART). Turn limit equal to zero means that the brain should play as fast as possible (eg count only a static evaluation and don't search possible moves).
@@ -103,11 +113,13 @@ How should behave the brain obtaining the unachievable INFO command?
 - The brain should wait with the output of the problem until the manager sends the first command not having an INFO form (TURN, BOARD or BEGIN). The manager does not read messages from the brain when sending INFO command.
 
 Example:
+```
  INFO timeout_match 300000
  INFO timeout_turn 10000
  INFO max_memory 83886080
  
  Expected answer: none
+```
 ### END
 When the brain obtains this command, it must terminate as soon as possible. The manager waits until the brain is finished. If the time of termination is too long (e.g. 1 second), the brain will be terminated by the manager. The brain should not write anything to output after the END command. However, the manager should not close the pipe until the brain is ended.
  Expected answer: none
@@ -115,52 +127,68 @@ When the brain obtains this command, it must terminate as soon as possible. The 
 ### ABOUT
 The brain is expected to send some information about itself on one line. Each info must be written as keyword, equals sign, text value in quotation marks. Recommended keywords are name, version, author, country, www, email. Values should be separated by commas that can be followed by spaces. The manager can use this info, but must cope with old brains that used to send only human-readable text.
 Example:
+```
  The manager sends:
   ABOUT
  The brain answers:
   name="SomeBrain", version="1.0", author="Nymand", country="USA"
+```
 ## Optional commands
 The extended commands published in this section are not required to be implemented in Gomocup tournament, however it can be useful especially for human players.
+
 ### RECTSTART [width],[height]
 This command is similar to START, but the board is rectangular. Parameters are two comma-separated numbers. Width corresponds to coordinate X, height belongs to coordinate Y. The manager must use START command if the board is squared.
 Example:
+```
  The manager sends:
   RECTSTART 30,20
  The brain answers:
   OK - parameters are good
   ERROR message - rectangular board is not supported or other error
+```
 ### RESTART
 This command is used after the match is finished or aborted. This command has no parameters. The board size remains unchanged. The brain releases previous board and other structures, creates a new empty board and prepares itself for a new match. Then the brain answers OK and further communication continues as after START command. If the brain answers UNKNOWN, the manager sends END and executes the brain again.
 Example:
+```
  The manager sends:
   RESTART
  The brain answers:
   OK
+```
 ### TAKEBACK [X],[Y]
 This command is used to undo last move. The brain removes stone which has coordinate [X,Y] and then answers OK.
 Example:
+```
  The manager sends:
   TAKEBACK 9,10
  The brain answers:
   OK
+```
+
 ### PLAY [X],[Y]
 It is used by the manager as a respond to SUGGEST command only. It imposes move [X],[Y] to the brain.
  Expected answer:
 two comma-separated numbers which should be the same as PLAY parameters. If the brain doesn't like the coordinates sent by the manager, it can answer some other coordinates (but it is not recommended).
 
 Example:
+```
  The brain has sent:
   SUGGEST 10,10
  The manager sends:
   PLAY 12,10
  The brain moves onto 12,10 and answers:
   12,10
+```
+
 ## Commands that are sent by the brain
 The brain can use these commands if it needs them. The manager is required to know them.
+
 ### UNKNOWN [error message]
 The brain sends this as a respond to a command that is unknown or not yet implemented. That means the brain must not exit after receiving some strange line from the manager. The parameter after UNKNOWN keyword is message that can be displayed by the manager to a user. If the manager has sent some optional command which the brain does not implement, then the manager is required to try some mandatory command.
+
 ### ERROR [error message]
 The brain sends this when it receives some known command, but is not able to cope with it. For example the memory limit is too small or the board is too large. Parameter is a short message that the manager writes to a log window or to a log file. The manager can also change some game options and try action again.
+
 ### MESSAGE [message]
 The message for a user. The manager can write it to some log window or to a log file. The brain is expected to send messages just before respond to some command. There must not be a new line character inside a message. Multi-line text can be sent as a sequence of two or more MESSAGE commands.
 It is recommended to send only English messages. If the brain chooses another language, it should detect code page that is used on the PC (Win32 function GetACP()) and should not send messages that cannot be displayed in that code page.
@@ -168,6 +196,7 @@ It is recommended to send only English messages. If the brain chooses another la
 ### DEBUG [message]
 It is similar to MESSAGE command, but it is used for debugging information that is useful only for the author of the brain. These messages will not be visible to public in Gomocup tournament.
 Example:
+```
  The manager sends:
   TURN 10,15
  The brain answers:
@@ -175,8 +204,10 @@ Example:
   DEBUG The most promising move now is [11,14] alfa=10125 beta=8641
   MESSAGE I will be the winner  
   10,16
+```
 ### SUGGEST [X],[Y]
 The brain can answer SUGGEST [X],[Y] instead of [X],[Y] and does not change it's internal state. The manager has a possibility to ignore brain's suggestion and force another move to the brain. Expected manager's answer is PLAY or END. In Gomocup tournament the manager always answers the move the brain has sent in the SUGGEST command. Most brains do not use SUGGEST command.
+
 ## Version history
 2016-02-07
 coordinates in BOARD command must be in correct order if rule is renju
